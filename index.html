@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#e8f2fc">
+  <title>宝宝记录</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- 首页 -->
+    <main id="view-home" class="view active">
+      <header class="page-header">
+        <h1>👶 宝宝记录</h1>
+      </header>
+
+      <section class="card" id="card-feeding">
+        <div class="card-head">
+          <span class="card-title">🍼 喂奶</span>
+          <button type="button" class="btn-icon edit-last" data-type="feeding" aria-label="编辑最近喂奶">✏️</button>
+        </div>
+        <p class="card-meta" id="feeding-last">上次：—</p>
+        <p class="card-meta subtle" id="feeding-since">距上次：—</p>
+        <div class="quick-btns" id="feeding-quick">
+          <button type="button" data-ml="60">60</button>
+          <button type="button" data-ml="90">90</button>
+          <button type="button" data-ml="100">100</button>
+          <button type="button" data-ml="120">120</button>
+          <button type="button" data-ml="150">150</button>
+          <button type="button" class="custom" id="btn-custom-ml">自定义</button>
+        </div>
+      </section>
+
+      <section class="card" id="card-diaper">
+        <div class="card-head">
+          <span class="card-title">🧷 尿布</span>
+          <button type="button" class="btn-icon edit-last" data-type="diaper" aria-label="编辑最近尿布">✏️</button>
+        </div>
+        <p class="card-meta" id="diaper-last">上次：—</p>
+        <p class="card-meta subtle" id="diaper-since">距上次：—</p>
+        <div class="quick-btns" id="diaper-quick">
+          <button type="button" data-type="pee">尿尿</button>
+          <button type="button" data-type="poop">大便</button>
+          <button type="button" data-type="mixed">混合</button>
+        </div>
+      </section>
+
+      <section class="card" id="card-sleep">
+        <div class="card-head">
+          <span class="card-title">😴 睡觉</span>
+          <button type="button" class="btn-icon edit-last" data-type="sleep" aria-label="编辑最近睡觉">✏️</button>
+        </div>
+        <p class="card-meta" id="sleep-last">上次睡醒：—</p>
+        <p class="card-meta subtle" id="sleep-since">距睡醒：—</p>
+        <button type="button" class="btn-primary wide" id="btn-sleep-action">开始睡觉</button>
+      </section>
+
+      <section class="today-section">
+        <h2>今天</h2>
+        <div class="tabs" id="today-tabs">
+          <button type="button" class="tab active" data-tab="feeding">喂奶</button>
+          <button type="button" class="tab" data-tab="diaper">尿布</button>
+          <button type="button" class="tab" data-tab="sleep">睡觉</button>
+        </div>
+        <div class="today-stats" id="today-stats-feeding">
+          <div><span class="label">今日总奶量</span><strong id="today-total-ml">0ml</strong></div>
+          <div><span class="label">今日次数</span><strong id="today-feed-count">0次</strong></div>
+        </div>
+        <div class="today-stats hidden" id="today-stats-diaper">
+          <div><span class="label">今日次数</span><strong id="today-diaper-count">0次</strong></div>
+        </div>
+        <div class="today-stats hidden" id="today-stats-sleep">
+          <div><span class="label">今日睡眠</span><strong id="today-sleep-total">0分钟</strong></div>
+        </div>
+        <ul class="record-list" id="today-list"></ul>
+      </section>
+
+      <a href="#summary" class="link-row" id="link-summary">最近7天汇总 &gt;</a>
+
+      <footer class="app-footer">
+        <button type="button" class="link-btn" id="btn-seed-demo">导入演示数据</button>
+        <span class="footer-dot">·</span>
+        <button type="button" class="link-btn muted" id="btn-clear-data">清空全部数据</button>
+      </footer>
+    </main>
+
+    <!-- 今天详情（按天+Tab，仅今天可编辑） -->
+    <main id="view-day" class="view">
+      <header class="page-header sub">
+        <button type="button" class="btn-back" id="day-back">‹ 返回</button>
+        <h1 id="day-title">今天</h1>
+      </header>
+      <div class="tabs" id="day-tabs">
+        <button type="button" class="tab active" data-tab="feeding">喂奶</button>
+        <button type="button" class="tab" data-tab="diaper">尿布</button>
+        <button type="button" class="tab" data-tab="sleep">睡觉</button>
+      </div>
+      <div class="today-stats" id="day-stats-feeding">
+        <div><span class="label">总奶量</span><strong id="day-total-ml">0ml</strong></div>
+        <div><span class="label">次数</span><strong id="day-feed-count">0次</strong></div>
+      </div>
+      <div class="today-stats hidden" id="day-stats-diaper">
+        <div><span class="label">次数</span><strong id="day-diaper-count">0次</strong></div>
+      </div>
+      <div class="today-stats hidden" id="day-stats-sleep">
+        <div><span class="label">睡眠</span><strong id="day-sleep-total">0分钟</strong></div>
+      </div>
+      <ul class="record-list" id="day-list"></ul>
+    </main>
+
+    <!-- 7天汇总 -->
+    <main id="view-summary" class="view">
+      <header class="page-header sub">
+        <button type="button" class="btn-back" id="summary-back">‹ 返回</button>
+        <h1>最近7天汇总</h1>
+      </header>
+      <ul class="summary-list" id="summary-list"></ul>
+    </main>
+
+    <!-- 编辑喂奶 -->
+    <main id="view-edit-feeding" class="view">
+      <header class="page-header sub">
+        <button type="button" class="btn-back edit-back">‹ 返回</button>
+        <h1>编辑喂奶记录</h1>
+      </header>
+      <label class="field">
+        <span>时间</span>
+        <input type="datetime-local" id="edit-feeding-time">
+      </label>
+      <label class="field">
+        <span>奶量 (ml)</span>
+        <input type="number" id="edit-feeding-ml" inputmode="numeric" min="1">
+      </label>
+      <label class="field">
+        <span>备注</span>
+        <input type="text" id="edit-feeding-note" placeholder="选填">
+      </label>
+      <button type="button" class="btn-primary wide" id="edit-feeding-save">保存修改</button>
+      <button type="button" class="btn-danger wide" id="edit-feeding-delete">删除记录</button>
+    </main>
+
+    <!-- 编辑尿布 -->
+    <main id="view-edit-diaper" class="view">
+      <header class="page-header sub">
+        <button type="button" class="btn-back edit-back">‹ 返回</button>
+        <h1>编辑尿布记录</h1>
+      </header>
+      <label class="field">
+        <span>时间</span>
+        <input type="datetime-local" id="edit-diaper-time">
+      </label>
+      <fieldset class="field radio-group">
+        <legend>类型</legend>
+        <label><input type="radio" name="edit-diaper-type" value="pee"> 尿尿</label>
+        <label><input type="radio" name="edit-diaper-type" value="poop"> 大便</label>
+        <label><input type="radio" name="edit-diaper-type" value="mixed"> 混合</label>
+      </fieldset>
+      <button type="button" class="btn-primary wide" id="edit-diaper-save">保存修改</button>
+      <button type="button" class="btn-danger wide" id="edit-diaper-delete">删除记录</button>
+    </main>
+
+    <!-- 编辑睡觉 -->
+    <main id="view-edit-sleep" class="view">
+      <header class="page-header sub">
+        <button type="button" class="btn-back edit-back">‹ 返回</button>
+        <h1>编辑睡觉记录</h1>
+      </header>
+      <label class="field">
+        <span>开始时间</span>
+        <input type="datetime-local" id="edit-sleep-start">
+      </label>
+      <label class="field">
+        <span>结束时间</span>
+        <input type="datetime-local" id="edit-sleep-end">
+      </label>
+      <p class="field readonly">睡眠时长（自动计算）<br><strong id="edit-sleep-duration">—</strong></p>
+      <button type="button" class="btn-primary wide" id="edit-sleep-save">保存修改</button>
+      <button type="button" class="btn-danger wide" id="edit-sleep-delete">删除记录</button>
+    </main>
+  </div>
+
+  <!-- 确认弹窗：喂奶（快捷 / 自定义共用） -->
+  <dialog id="modal-feeding" class="modal">
+    <h2>记录喂奶？</h2>
+    <label class="modal-field">
+      <span class="modal-label">时间</span>
+      <input type="datetime-local" id="modal-feeding-time" class="input-datetime">
+    </label>
+    <label class="modal-field">
+      <span class="modal-label">奶量 (ml)</span>
+      <input type="number" id="modal-feeding-ml" inputmode="numeric" min="1" max="500" placeholder="毫升">
+    </label>
+    <div class="modal-actions">
+      <button type="button" class="btn-secondary" data-close="feeding">取消</button>
+      <button type="button" class="btn-primary" id="confirm-feeding">确认</button>
+    </div>
+  </dialog>
+
+  <!-- 确认弹窗：尿布 -->
+  <dialog id="modal-diaper" class="modal">
+    <h2>记录尿布？</h2>
+    <label class="modal-field">
+      <span class="modal-label">时间</span>
+      <input type="datetime-local" id="modal-diaper-time" class="input-datetime">
+    </label>
+    <div class="modal-field modal-field-static">
+      <span class="modal-label">类型</span>
+      <strong id="modal-diaper-type">尿尿</strong>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-secondary" data-close="diaper">取消</button>
+      <button type="button" class="btn-primary" id="confirm-diaper">确认</button>
+    </div>
+  </dialog>
+
+  <!-- 确认弹窗：开始睡觉 -->
+  <dialog id="modal-sleep-start" class="modal">
+    <h2>开始睡觉？</h2>
+    <label class="modal-field">
+      <span class="modal-label">时间</span>
+      <input type="datetime-local" id="modal-sleep-start-time" class="input-datetime">
+    </label>
+    <div class="modal-actions">
+      <button type="button" class="btn-secondary" data-close="sleep-start">取消</button>
+      <button type="button" class="btn-primary" id="confirm-sleep-start">确认</button>
+    </div>
+  </dialog>
+
+  <!-- 确认弹窗：结束睡觉 -->
+  <dialog id="modal-sleep-end" class="modal">
+    <h2>结束睡觉？</h2>
+    <label class="modal-field">
+      <span class="modal-label">开始</span>
+      <input type="datetime-local" id="modal-sleep-end-start" class="input-datetime">
+    </label>
+    <label class="modal-field">
+      <span class="modal-label">结束</span>
+      <input type="datetime-local" id="modal-sleep-end-end" class="input-datetime">
+    </label>
+    <div class="modal-field modal-field-static">
+      <span class="modal-label">时长</span>
+      <strong id="modal-sleep-duration">—</strong>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-secondary" data-close="sleep-end">取消</button>
+      <button type="button" class="btn-primary" id="confirm-sleep-end">确认</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="js/db.js"></script>
+  <script src="js/seed.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
